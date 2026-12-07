@@ -62,6 +62,7 @@ set (libOpenImageIO_srcs
                           maketexture.cpp
                           bluenoise.cpp
                           printinfo.cpp
+                          metadata_compat.cpp
                           oiio_gpu.cpp
                           ../libtexture/texturesys.cpp
                           ../libtexture/texture3d.cpp
@@ -291,6 +292,12 @@ if (OIIO_BUILD_TESTS AND BUILD_TESTING)
                           LINK_LIBRARIES OpenImageIO
                           FOLDER "Unit Tests" NO_INSTALL)
     add_test (unit_imagespec ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/imagespec_test)
+
+    fancy_add_executable (NAME metadata_compat_test SRC metadata_compat_test.cpp
+                          LINK_LIBRARIES OpenImageIO
+                          FOLDER "Unit Tests" NO_INSTALL)
+    add_test (unit_metadata_compat ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/metadata_compat_test)
+    set_tests_properties (unit_metadata_compat PROPERTIES COST 10)
 
     fancy_add_executable (NAME imageinout_test SRC imageinout_test.cpp
                           LINK_LIBRARIES OpenImageIO

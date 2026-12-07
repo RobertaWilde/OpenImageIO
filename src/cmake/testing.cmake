@@ -227,6 +227,7 @@ macro (oiio_add_all_tests)
                     cryptomatte
                     texture-device
                     iinfo igrep
+                    metadata-compat
                     nonwhole-tiles
                     oiiotool
                     oiiotool-composite

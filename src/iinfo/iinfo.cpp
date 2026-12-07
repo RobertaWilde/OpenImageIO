@@ -19,6 +19,7 @@
 #include <OpenImageIO/imagebuf.h>
 #include <OpenImageIO/imagebufalgo.h>
 #include <OpenImageIO/imageio.h>
+#include <OpenImageIO/metadata_compat.h>
 #include <OpenImageIO/strutil.h>
 #include <OpenImageIO/sysutil.h>
 
@@ -38,6 +39,36 @@ static std::regex field_re;
 static bool subimages     = false;
 static bool compute_sha1  = false;
 static bool compute_stats = false;
+static bool compat_report = false;
+static bool compat_json   = false;
+static std::string compat_schema_file;
+
+
+static void
+print_compat_report(const std::string& filename, const ImageSpec& spec,
+                    const MetadataCompatReader& reader, bool as_json)
+{
+    MetadataCompatReport report = reader.inspect(spec);
+    if (as_json) {
+        OIIO::print("{}", report.json());
+        return;
+    }
+    OIIO::print("    Metadata compatibility report for \"{}\": {}\n", filename,
+                report.summary_text());
+    std::string table = report.table_text();
+    size_t start      = 0;
+    while (start < table.size()) {
+        size_t end       = table.find('\n', start);
+        std::string line = table.substr(start, end == std::string::npos
+                                                   ? std::string::npos
+                                                   : end - start);
+        if (!line.empty())
+            OIIO::print("    {}\n", line);
+        if (end == std::string::npos)
+            break;
+        start = end + 1;
+    }
+}
 
 
 
@@ -459,12 +490,36 @@ main(int argc, const char* argv[])
       .action(ArgParse::store_true());
     ap.arg("--stats", &compute_stats)
       .help("Print image pixel statistics (data window)");
+    ap.arg("--compat", &compat_report)
+      .help("Report metadata backward-compatibility (field/expected type/actual type/handling)")
+      .action(ArgParse::store_true());
+    ap.arg("--compat-json", &compat_json)
+      .help("Print the metadata compatibility report as JSON")
+      .action(ArgParse::store_true());
+    ap.arg("--compat-schema %s:FILE", &compat_schema_file)
+      .help("Use a field/expected-type table file for the compatibility report");
     // clang-format on
     if (ap.parse(argc, argv) < 0 || filenames.empty()) {
         std::cerr << ap.geterror() << std::endl;
         ap.print_help();
         return help ? EXIT_SUCCESS : EXIT_FAILURE;
     }
+
+    MetadataCompatSchema compat_schema(std::vector<MetadataCompatField> {});
+    if (compat_schema_file.empty()) {
+        compat_schema = MetadataCompatSchema::builtin();
+    } else {
+        std::string schema_error;
+        if (!MetadataCompatSchema::load_file(compat_schema_file, compat_schema,
+                                             &schema_error)) {
+            OIIO::print(std::cerr,
+                        "iinfo ERROR: cannot load compatibility schema "
+                        "\"{}\": {}\n",
+                        compat_schema_file, schema_error);
+            return EXIT_FAILURE;
+        }
+    }
+    MetadataCompatReader compat_reader(std::move(compat_schema));
 
     if (!metamatch.empty()) {
         field_re.assign(metamatch, std::regex_constants::extended
@@ -489,6 +544,11 @@ main(int argc, const char* argv[])
             continue;
         }
         ImageSpec spec = in->spec();
+        if (compat_json) {
+            // Machine-readable mode: emit only the JSON report.
+            print_compat_report(s, spec, compat_reader, true);
+            continue;
+        }
         if (!print_info(s, longestname, in.get(), spec, verbose, sum,
                         totalsize)) {
             std::string err;
@@ -499,6 +559,8 @@ main(int argc, const char* argv[])
             returncode = EXIT_FAILURE;
             continue;
         }
+        if (compat_report)
+            print_compat_report(s, spec, compat_reader, /*as_json=*/false);
     }
 
     if (sum)

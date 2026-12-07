@@ -211,3 +211,67 @@ img_6019m.tx : 1024 x 1024, 3 channel, uint8 tiff
     Show the image sizes, including a sum of all the listed images.
 ```
 
+```{eval-rst}
+.. describe:: --compat
+
+    Read the metadata with the backward-compatibility table and print a
+    compatibility report.  The report is a table with one row per metadata
+    field (plus rows for required fields that are missing), with the columns
+    **Field**, **Expected Type**, **Actual Type**, and **Handling**.  The
+    handling token is one of:
+
+    ``ok``
+        The field matches the expected type (width/signedness variants of the
+        same numeric family are accepted).
+    ``coerced``
+        The type differed but was safely converted to the expected type
+        (for example an integer stored where a string or float is expected,
+        or a numeric string parsed as an integer).
+    ``degraded``
+        The type or structure could not be converted safely; the original
+        value is retained instead of aborting the read.
+    ``skipped-unknown``
+        The field is not in the compatibility schema (typically a field added
+        by a newer writer); it is skipped in the normalized metadata.
+    ``missing``
+        A field marked ``required`` by the schema is absent from the file
+        (deleted or renamed by the newer writer).
+    ``nested-changed``
+        An array, aggregate, or namespaced nested structure changed shape
+        (for example ``GPS:Latitude`` changing from ``float[3]`` to a single
+        float); the reader reshapes it best-effort, copying components in
+        order and zero-filling missing ones.
+
+    The compatibility pass never exits with an error because of metadata
+    incompatibilities; it reports them so older tools can keep reading.
+    The same engine is available programmatically as
+    ``OIIO::MetadataCompatReader`` in ``<OpenImageIO/metadata_compat.h>``,
+    which can also return a normalized ``ImageSpec`` / ``ParamValueList``
+    with unknown fields removed and safe coercions applied.
+```
+
+```{eval-rst}
+.. describe:: --compat-json
+
+    Print the compatibility report as JSON only (no other ``iinfo`` output),
+    suitable for scripting.  See ``--compat`` for the action vocabulary.
+```
+
+```{eval-rst}
+.. describe:: --compat-schema file
+
+    Use the field/expected-type table in *file* instead of the built-in
+    table.  The file is whitespace-separated, with one field per line::
+
+        # field-name  expected-type  policy  required
+        Artist        string         coerce  0
+        Orientation   int            coerce  0
+        GPS:Latitude  float[3]       coerce  0
+        Copyright     string         coerce  1
+
+    *policy* is ``coerce`` (convert safely, otherwise degrade), ``keep``
+    (accept any type), or ``exact`` (require the expected type family).
+    *required* is ``1``/``true`` for fields whose absence should be reported
+    as ``missing``.  Lines starting with ``#`` and blank lines are ignored.
+```
+

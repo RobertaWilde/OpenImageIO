@@ -1,0 +1,138 @@
+compat-sample.exr :    8 x    8, 3 channel, half openexr
+    Metadata compatibility report for "compat-sample.exr": 15 metadata fields judged, 3 coerced, 1 degraded, 9 skipped-unknown, 1 missing, 1 nested-changed
+    Field               Expected Type  Actual Type  Handling         Detail
+    ---------------------------------------------------------------
+    Artist              string         int          coerced          converted int value to string
+    Compat:Ratio        float          int          coerced          converted int to float
+    Copyright           string         -            missing          required field absent from the metadata (deleted or renamed by the newer writer)
+    DateTime            -              string       skipped-unknown  field is not in the compatibility schema; skipped in the normalized metadata
+    Future:NewField     -              string       skipped-unknown  field is not in the compatibility schema; skipped in the normalized metadata
+    GPS:Latitude        float[3]       float        nested-changed   nested shape changed: 1 component(s) in float -> 3 expected float[3]; components copied in order, missing zero-filled
+    Model               int            string       degraded         type mismatch: expected int, actual string; no safe conversion; original value retained
+    Orientation         int            string       coerced          converted string to int
+    PixelAspectRatio    -              float        skipped-unknown  field is not in the compatibility schema; skipped in the normalized metadata
+    compression         -              string       skipped-unknown  field is not in the compatibility schema; skipped in the normalized metadata
+    oiio:RowsPerChunk   -              int          skipped-unknown  field is not in the compatibility schema; skipped in the normalized metadata
+    oiio:subimages      -              int          skipped-unknown  field is not in the compatibility schema; skipped in the normalized metadata
+    openexr:lineOrder   -              string       skipped-unknown  field is not in the compatibility schema; skipped in the normalized metadata
+    screenWindowCenter  -              float2       skipped-unknown  field is not in the compatibility schema; skipped in the normalized metadata
+    screenWindowWidth   -              float        skipped-unknown  field is not in the compatibility schema; skipped in the normalized metadata
+{
+  "format": "oiio-metadata-compat-report-1",
+  "total": 15,
+  "counts": {
+    "ok": 0,
+    "coerced": 3,
+    "degraded": 1,
+    "skipped_unknown": 9,
+    "missing": 1,
+    "nested_changed": 1
+  },
+  "rows": [
+    {
+      "field": "Artist",
+      "expected_type": "string",
+      "actual_type": "int",
+      "action": "coerced",
+      "detail": "converted int value to string"
+    },
+    {
+      "field": "Compat:Ratio",
+      "expected_type": "float",
+      "actual_type": "int",
+      "action": "coerced",
+      "detail": "converted int to float"
+    },
+    {
+      "field": "Copyright",
+      "expected_type": "string",
+      "actual_type": "-",
+      "action": "missing",
+      "detail": "required field absent from the metadata (deleted or renamed by the newer writer)"
+    },
+    {
+      "field": "DateTime",
+      "expected_type": "-",
+      "actual_type": "string",
+      "action": "skipped-unknown",
+      "detail": "field is not in the compatibility schema; skipped in the normalized metadata"
+    },
+    {
+      "field": "Future:NewField",
+      "expected_type": "-",
+      "actual_type": "string",
+      "action": "skipped-unknown",
+      "detail": "field is not in the compatibility schema; skipped in the normalized metadata"
+    },
+    {
+      "field": "GPS:Latitude",
+      "expected_type": "float[3]",
+      "actual_type": "float",
+      "action": "nested-changed",
+      "detail": "nested shape changed: 1 component(s) in float -> 3 expected float[3]; components copied in order, missing zero-filled"
+    },
+    {
+      "field": "Model",
+      "expected_type": "int",
+      "actual_type": "string",
+      "action": "degraded",
+      "detail": "type mismatch: expected int, actual string; no safe conversion; original value retained"
+    },
+    {
+      "field": "Orientation",
+      "expected_type": "int",
+      "actual_type": "string",
+      "action": "coerced",
+      "detail": "converted string to int"
+    },
+    {
+      "field": "PixelAspectRatio",
+      "expected_type": "-",
+      "actual_type": "float",
+      "action": "skipped-unknown",
+      "detail": "field is not in the compatibility schema; skipped in the normalized metadata"
+    },
+    {
+      "field": "compression",
+      "expected_type": "-",
+      "actual_type": "string",
+      "action": "skipped-unknown",
+      "detail": "field is not in the compatibility schema; skipped in the normalized metadata"
+    },
+    {
+      "field": "oiio:RowsPerChunk",
+      "expected_type": "-",
+      "actual_type": "int",
+      "action": "skipped-unknown",
+      "detail": "field is not in the compatibility schema; skipped in the normalized metadata"
+    },
+    {
+      "field": "oiio:subimages",
+      "expected_type": "-",
+      "actual_type": "int",
+      "action": "skipped-unknown",
+      "detail": "field is not in the compatibility schema; skipped in the normalized metadata"
+    },
+    {
+      "field": "openexr:lineOrder",
+      "expected_type": "-",
+      "actual_type": "string",
+      "action": "skipped-unknown",
+      "detail": "field is not in the compatibility schema; skipped in the normalized metadata"
+    },
+    {
+      "field": "screenWindowCenter",
+      "expected_type": "-",
+      "actual_type": "float2",
+      "action": "skipped-unknown",
+      "detail": "field is not in the compatibility schema; skipped in the normalized metadata"
+    },
+    {
+      "field": "screenWindowWidth",
+      "expected_type": "-",
+      "actual_type": "float",
+      "action": "skipped-unknown",
+      "detail": "field is not in the compatibility schema; skipped in the normalized metadata"
+    }
+  ]
+}

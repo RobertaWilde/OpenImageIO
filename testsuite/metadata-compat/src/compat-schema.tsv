@@ -1,0 +1,11 @@
+# Metadata compatibility test schema: the "old version" metadata contract.
+# Columns (whitespace separated): field  expected_type  policy  required
+# policy is one of: coerce (safe conversion then degrade), keep (accept any),
+# exact (require the expected type family). required=1 makes a missing field
+# produce a Missing row.
+Artist        string      coerce  0
+Orientation   int         coerce  0
+Compat:Ratio  float       coerce  0
+Model         int         coerce  0
+GPS:Latitude  float[3]    coerce  0
+Copyright     string      coerce  1
