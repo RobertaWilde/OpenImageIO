@@ -1,0 +1,10 @@
+{
+  "n": 1000,
+  "valid": 1000,
+  "failures": 0,
+  "gen_seconds": 5.89,
+  "batch_seconds": 40.96,
+  "ms_per_image": 40.96,
+  "failure_details": [],
+  "pass": true
+}

@@ -60,6 +60,13 @@ following will convert it to an 8-bit unsigned pixels:
 iconvert -d uint8 in.tif out.tif
 ```
 
+When reducing a higher bit depth (16-bit integer, half, float, ...) to
+8 bits, `iconvert` adds a small amount of deterministic blue-noise dither
+before quantization by default. This masks the concentric "banding" artifacts
+that plain rounding produces in smooth gradients such as skies. The dither
+pattern is seeded from the output filename and is reproducible. Use
+`--no-dither` to restore the exact round-to-nearest conversion.
+
 ### Changing the compression
 
 The following command converts writes a TIFF file, specifically using zip
@@ -166,6 +173,16 @@ iconvert --inplace --adjust-time --attrib IPTC:State "HI" \
     Use *n* execution threads if it helps to speed up image operations. The
     default (also if :math:`n=0`) is to use as many threads as there are
     cores present in the hardware.
+```
+
+```{eval-rst}
+.. describe:: --no-dither
+
+    Disable the dithering that `iconvert` applies by default when reducing
+    higher bit depth data to 8 bits per sample. Without this flag, a small
+    reproducible blue-noise dither is added before quantization to suppress
+    banding in smooth gradients; with `--no-dither`, pixels are converted
+    with plain round-to-nearest quantization (the historical behavior).
 ```
 
 ```{eval-rst}

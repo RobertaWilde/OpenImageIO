@@ -191,7 +191,7 @@ Oiiotool::clear_options()
     output_adjust_time        = false;
     output_autocrop           = true;
     output_autotrim           = false;
-    output_dither             = false;
+    output_dither             = true;
     output_force_tiles        = false;
     metadata_nosoftwareattrib = false;
 #if OPENIMAGEIO_METADATA_HISTORY_DEFAULT
@@ -7179,7 +7179,11 @@ Oiiotool::getargs(int argc, char* argv[])
     ap.arg("--quality %d:QUALITY", &ot.output_quality)
       .hidden(); // DEPRECATED(2.1)
     ap.arg("--dither", &ot.output_dither)
-      .help("Add dither when writing <= 8-bit output from > 8 bit input");
+      .help("Add dither when writing 8-bit or lower output from higher bit "
+            "depth input, masking quantization banding in smooth gradients "
+            "(on by default; use --no-dither or -o:dither=0 to disable)");
+    ap.arg("--no-dither %!", &ot.output_dither)
+      .help("Disable the default dithering of 8-bit or lower output");
     ap.arg("--planarconfig %s:CONFIG", &ot.output_planarconfig)
       .help("Force planarconfig (contig, separate, default)");
     ap.arg("--adjust-time", &ot.output_adjust_time)

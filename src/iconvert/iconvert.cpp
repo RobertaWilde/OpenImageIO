@@ -3,6 +3,7 @@
 // https://github.com/AcademySoftwareFoundation/OpenImageIO
 
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -13,6 +14,7 @@
 #include <OpenImageIO/argparse.h>
 #include <OpenImageIO/deepdata.h>
 #include <OpenImageIO/filesystem.h>
+#include <OpenImageIO/fmath.h>
 #include <OpenImageIO/imagebuf.h>
 #include <OpenImageIO/imagecache.h>
 #include <OpenImageIO/imageio.h>
@@ -48,6 +50,7 @@ static bool rotcw = false, rotccw = false, rot180 = false;
 static bool sRGB     = false;
 static bool separate = false, contig = false;
 static bool noclobber  = false;
+static bool no_dither  = false;  // dithering high->8 bit is on by default
 static int return_code = EXIT_SUCCESS;
 static ArgParse ap;
 
@@ -101,6 +104,9 @@ getargs(int argc, char* argv[])
                 "--separate", &separate, "Force planarconfig separate",
                 "--contig", &contig, "Force planarconfig contig",
                 "--no-clobber", &noclobber, "Do not overwrite existing files",
+                "--no-dither", &no_dither,
+                "Do not add dither when reducing high bit depth to 8 bits "
+                "(dithering is enabled by default to avoid banding)",
 //FIXME         "-z", &zfile, "Treat input as a depth file",
 //FIXME         "-c %s", &channellist, "Restrict/shuffle channels",
                 nullptr);
@@ -335,6 +341,18 @@ convert_file(const std::string& in_filename, const std::string& out_filename)
         return false;
     }
 
+    // Reducing a high bit depth source (16-bit integer, half, float, ...)
+    // to 8 bits by plain rounding leaves visible contour banding in smooth
+    // gradients.  Dithering is therefore on by default; --no-dither restores
+    // the exact legacy rounding.  The seed follows the output name, matching
+    // oiiotool's --dither convention so repeated runs are reproducible.
+    const bool dither_enabled = !no_dither;
+    unsigned int dither_seed  = 1;
+    if (dither_enabled) {
+        int hashed  = (int)Strutil::strhash(out_filename);
+        dither_seed = (unsigned int)(hashed ? hashed : 1);
+    }
+
     if (verbose) {
         OIIO::print("Converting {} to {}\n", in_filename, out_filename);
         fflush(stdout);
@@ -406,6 +424,8 @@ convert_file(const std::string& in_filename, const std::string& out_filename)
             inspec            = in->spec(subimage, miplevel);
             ImageSpec outspec = inspec;
             bool nocopy = adjust_spec(in.get(), out.get(), inspec, outspec);
+            if (dither_enabled)
+                outspec.attribute("oiio:dither", (int)dither_seed);
             if (miplevel > 0) {
                 // Moving to next MIP level
                 ImageOutput::OpenMode mode;
@@ -503,23 +523,77 @@ convert_file(const std::string& in_filename, const std::string& out_filename)
                             break;
                         }
                 }
-                size_t bufbytes = (xferformat == TypeDesc::UNKNOWN)
-                                      ? (size_t)outspec.image_bytes(true)
-                                      : (size_t)outspec.image_pixels()
-                                            * outspec.nchannels
-                                            * xferformat.size();
-                std::vector<char> pixels(bufbytes);
-                ok = in->read_image(subimage, miplevel, 0, outspec.nchannels,
-                                    xferformat, &pixels[0]);
-                if (!ok) {
-                    OIIO::print(stderr, "iconvert ERROR reading \"{}\": {}\n",
-                                in_filename, in->geterror());
-                } else {
-                    ok = out->write_image(xferformat, &pixels[0]);
-                    if (!ok)
+                // The common 16-bit (or float/half) -> uint8 request reads
+                // directly into an 8-bit buffer, so the quantization happens
+                // on the read side and never sees the output's dither
+                // attribute.  For that case, read as float, add the same
+                // blue-noise dither used by the write path at one output
+                // LSB of amplitude, then round to uint8 in a single convert.
+                const bool dither_u8_downconvert
+                    = dither_enabled && xferformat == TypeDesc::UINT8
+                      && inspec.format.size() > 1
+                      && inspec.format.basetype != TypeDesc::UINT8;
+                std::vector<char> pixels;
+                if (dither_u8_downconvert) {
+                    const ImageSpec& outsp = out->spec();
+                    size_t nvalues         = size_t(outsp.image_pixels())
+                                             * outsp.nchannels;
+                    std::vector<float> fbuf(nvalues);
+                    ok = in->read_image(subimage, miplevel, 0, outsp.nchannels,
+                                        TypeDesc::FLOAT, fbuf.data());
+                    if (ok) {
+                        int bits = outsp.get_int_attribute("oiio:BitsPerSample",
+                                                           8);
+                        int dither_levels     = 1 << std::max(0, 8 - bits);
+                        stride_t pixel_stride = stride_t(outsp.nchannels)
+                                                * sizeof(float);
+                        OIIO::add_dither(outsp.nchannels, outsp.width,
+                                         outsp.height, outsp.depth, fbuf.data(),
+                                         pixel_stride,
+                                         pixel_stride * outsp.width,
+                                         pixel_stride * outsp.width
+                                             * outsp.height,
+                                         float(dither_levels) / 255.0f,
+                                         outsp.alpha_channel, outsp.z_channel,
+                                         dither_seed, 0, outsp.x, outsp.y,
+                                         outsp.z);
+                        pixels.resize(nvalues * sizeof(uint8_t));
+                        OIIO::convert_type<float, uint8_t>(
+                            fbuf.data(),
+                            reinterpret_cast<uint8_t*>(pixels.data()), nvalues);
+                    }
+                    if (!ok) {
                         OIIO::print(stderr,
-                                    "iconvert ERROR writing \"{}\": {}\n",
-                                    out_filename, out->geterror());
+                                    "iconvert ERROR reading \"{}\": {}\n",
+                                    in_filename, in->geterror());
+                    } else {
+                        ok = out->write_image(TypeDesc::UINT8, pixels.data());
+                        if (!ok)
+                            OIIO::print(stderr,
+                                        "iconvert ERROR writing \"{}\": {}\n",
+                                        out_filename, out->geterror());
+                    }
+                } else {
+                    size_t bufbytes = (xferformat == TypeDesc::UNKNOWN)
+                                          ? (size_t)outspec.image_bytes(true)
+                                          : (size_t)outspec.image_pixels()
+                                                * outspec.nchannels
+                                                * xferformat.size();
+                    pixels.resize(bufbytes);
+                    ok = in->read_image(subimage, miplevel, 0,
+                                        outspec.nchannels, xferformat,
+                                        &pixels[0]);
+                    if (!ok) {
+                        OIIO::print(stderr,
+                                    "iconvert ERROR reading \"{}\": {}\n",
+                                    in_filename, in->geterror());
+                    } else {
+                        ok = out->write_image(xferformat, &pixels[0]);
+                        if (!ok)
+                            OIIO::print(stderr,
+                                        "iconvert ERROR writing \"{}\": {}\n",
+                                        out_filename, out->geterror());
+                    }
                 }
             }
 

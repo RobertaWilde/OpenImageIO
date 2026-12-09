@@ -580,10 +580,14 @@ masking the banding:
 oiiotool half.exr -d uint8 --dither -o out8.tif
 ```
 
-Note that `--dither` turns dither on for all 8 bit (or fewer) output
-files. Alternately, you can enable dither for individual outputs using
-a modifier to `-o` (the value of the dither modifier is the random seed
-that will be used):
+Dithering is enabled by default whenever higher bit depth data is reduced to
+8 bits or fewer, so a plain conversion such as
+`oiiotool half.exr -d uint8 -o out8.tif` already masks the banding. The
+`--dither` flag is kept for compatibility and turns dither on explicitly for
+all 8 bit (or fewer) output files; `--no-dither` restores the exact legacy
+rounding. Alternately, you can control dither for individual outputs using
+a modifier to `-o` (a nonzero value is the random seed that will be used;
+`-o:dither=0` disables dither for that output):
 
 ```
 oiiotool half.exr -d uint8 -o:dither=1 out8.tif
@@ -1655,7 +1659,10 @@ These are all non-positional flags that affect how all images are read in the
       `:dither=` *int*
         Turn dither on or off for this output. When writing floating point
         data to an 8 bit or less data type in the file, dither can reduce
-        banding artifacts. (default: 0)
+        banding artifacts. A nonzero value is used as the dither seed; `0`
+        disables dither for this output. Dithering is on by default for
+        high-bit-depth to 8-bit-or-lower conversions (with a seed derived
+        from the output filename).
       `:autocc=` *int*
         Enable or disable `--autocc` for this output image (the default is
         to use the global setting).
@@ -1891,11 +1898,18 @@ These are all non-positional flags that affect how all images are read in the
 
     Turns on *dither* when outputting to 8-bit or less image files (does not
     affect other data types). This adds just a bit of noise that reduces
-    visible banding artifacts. The dither seed will be selected based on a
-    hash of the output filename, and therefore will be a different random
-    pattern for different files. It only has an effect when outputting to
-    a file of 8 or fewer bits per sample, and only when the data being
-    saved starts off with higher than 8 bit precision.
+    visible banding artifacts. Dithering is enabled by default for such
+    conversions; this flag explicitly requests it and is retained for
+    compatibility. The dither seed will be selected based on a hash of the
+    output filename, and therefore will be a different random pattern for
+    different files. It only has an effect when outputting to a file of 8 or
+    fewer bits per sample, and only when the data being saved starts off
+    with higher than 8 bit precision.
+
+.. option:: --no-dither
+
+    Disables the default dithering of 8-bit-or-lower output, restoring the
+    exact round-to-nearest quantization of earlier OpenImageIO versions.
 ```
 
 ```{eval-rst}

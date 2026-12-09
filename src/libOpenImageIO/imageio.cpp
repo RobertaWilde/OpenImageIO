@@ -1299,25 +1299,36 @@ add_bluenoise(int nchannels, int width, int height, int depth, float* data,
 {
     ImageSpec::auto_stride(xstride, ystride, zstride, sizeof(float), nchannels,
                            width, height);
-    char* plane = (char*)data;
-    for (int z = 0; z < depth; ++z, plane += zstride) {
-        char* scanline = plane;
-        for (int y = 0; y < height; ++y, scanline += ystride) {
-            char* pixel = scanline;
-            for (int x = 0; x < width; ++x, pixel += xstride) {
-                float* val = (float*)pixel;
-                for (int c = 0; c < nchannels; ++c, ++val) {
-                    int channel = c + chorigin;
-                    if (channel == alpha_channel || channel == z_channel)
-                        continue;
-                    float dither = OIIO::pvt::bluenoise_4chan_ptr(
-                        x + xorigin, y + yorigin, z + zorigin, channel & (~3),
-                        ditherseed)[channel & 3];
-                    *val += ditheramplitude * (dither - 0.5f);
-                }
+    // Per-row work is independent (each pixel is touched only by its own
+    // row), so distribute rows across the thread pool.  The dither values
+    // are a pure function of coordinates and seed, so scheduling does not
+    // change the result.
+    auto process_row = [&](int z, int y, char* scanline) {
+        char* pixel = scanline;
+        for (int x = 0; x < width; ++x, pixel += xstride) {
+            float* val = reinterpret_cast<float*>(pixel);
+            for (int c = 0; c < nchannels; ++c, ++val) {
+                int channel = c + chorigin;
+                if (channel == alpha_channel || channel == z_channel)
+                    continue;
+                const float* bluenoise = OIIO::pvt::bluenoise_4chan_ptr(
+                    x + xorigin, y + yorigin, z + zorigin, channel & (~3),
+                    ditherseed);
+                float dither = bluenoise[channel & 3];
+                *val += ditheramplitude * (dither - 0.5f);
             }
         }
-    }
+    };
+    int64_t nrows = int64_t(depth) * height;
+    parallel_for_chunked(0, nrows, 0, [&](int64_t row_begin, int64_t row_end) {
+        for (int64_t row = row_begin; row < row_end; ++row) {
+            int z          = int(row / height);
+            int y          = int(row % height);
+            char* scanline = reinterpret_cast<char*>(data) + z * zstride
+                             + y * ystride;
+            process_row(z, y, scanline);
+        }
+    });
 }
 
 

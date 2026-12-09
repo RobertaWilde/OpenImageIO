@@ -1,0 +1,300 @@
+{
+  "quality_pass": true,
+  "reference_pass": true,
+  "timing_pass": true
+}
+
+== quality ==
+{
+ "slow_wide_bands": {
+  "plain_flat4": 0.996,
+  "plain_flat16": 0.1035,
+  "fixed_flat16": 0.0147,
+  "reduction_flat16": 0.8576,
+  "pass": true
+ },
+ "radial1k_gray": {
+  "plain_flat8": 0.1363,
+  "fixed_flat8": 0.0435,
+  "reduction": 0.6806
+ },
+ "sky_rgb": {
+  "plain_flat8": 0.4312,
+  "fixed_flat8": 0.1967,
+  "reduction": 0.544
+ }
+}
+
+== reference ==
+{
+ "oiiotool_gray_png": {
+  "mae_levels": 0.0,
+  "maxdiff": 0,
+  "identical": true,
+  "pass": true
+ },
+ "oiiotool_rgb_png": {
+  "mae_levels": 0.0,
+  "maxdiff": 0,
+  "identical": true,
+  "pass": true
+ },
+ "iconvert_gray_tif": {
+  "mae_levels": 0.0,
+  "maxdiff": 0,
+  "identical": true,
+  "pass": true
+ },
+ "iconvert_rgb_tif": {
+  "mae_levels": 0.0,
+  "maxdiff": 0,
+  "identical": true,
+  "pass": true
+ },
+ "independent_fs_slow": {
+  "psnr_db": 53.39,
+  "mae_levels": 0.2982
+ }
+}
+
+== timing ==
+{
+ "oiiotool_conversion_null_1k": {
+  "base": {
+   "median_ms": 28.81,
+   "min_ms": 26.81
+  },
+  "fixed": {
+   "median_ms": 28.39,
+   "min_ms": 26.47
+  },
+  "ratio_median": 0.986,
+  "ratio_min": 0.987,
+  "samples_base_ms": [
+   33.2,
+   28.4,
+   27.1,
+   27.3,
+   28.9,
+   26.8,
+   27.0,
+   28.3,
+   27.4,
+   29.2,
+   33.9,
+   27.8,
+   27.4,
+   37.3,
+   28.8,
+   28.2,
+   30.0,
+   30.6,
+   33.9,
+   31.3,
+   35.8
+  ],
+  "samples_fix_ms": [
+   26.5,
+   28.0,
+   27.2,
+   28.4,
+   27.0,
+   26.8,
+   27.7,
+   28.1,
+   29.9,
+   28.5,
+   28.1,
+   27.5,
+   27.9,
+   29.3,
+   38.5,
+   29.3,
+   31.7,
+   35.5,
+   30.8,
+   35.1,
+   32.7
+  ],
+  "pass": true
+ },
+ "oiiotool_conversion_null_2k": {
+  "base": {
+   "median_ms": 40.88,
+   "min_ms": 35.85
+  },
+  "fixed": {
+   "median_ms": 40.48,
+   "min_ms": 35.37
+  },
+  "ratio_median": 0.99,
+  "ratio_min": 0.986,
+  "samples_base_ms": [
+   39.8,
+   42.6,
+   49.3,
+   45.8,
+   55.6,
+   45.5,
+   39.2,
+   45.8,
+   38.2,
+   35.9,
+   43.1,
+   38.5,
+   43.5,
+   37.8,
+   36.0,
+   41.8,
+   36.0,
+   40.9,
+   38.7,
+   42.4,
+   40.2
+  ],
+  "samples_fix_ms": [
+   50.5,
+   41.0,
+   47.5,
+   39.5,
+   40.4,
+   40.8,
+   39.3,
+   44.4,
+   40.5,
+   40.0,
+   39.6,
+   41.1,
+   48.3,
+   35.7,
+   40.9,
+   35.4,
+   40.8,
+   44.8,
+   37.6,
+   38.4,
+   38.4
+  ],
+  "pass": true
+ },
+ "iconvert_uncompressed_tif_1k": {
+  "base": {
+   "median_ms": 21.16,
+   "min_ms": 18.63
+  },
+  "fixed": {
+   "median_ms": 20.85,
+   "min_ms": 19.43
+  },
+  "ratio_median": 0.986,
+  "ratio_min": 1.043,
+  "samples_base_ms": [
+   20.6,
+   21.3,
+   20.5,
+   21.5,
+   28.2,
+   22.3,
+   19.9,
+   24.4,
+   26.3,
+   21.5,
+   18.8,
+   19.8,
+   21.2,
+   21.9,
+   19.2,
+   19.2,
+   20.1,
+   25.2,
+   21.6,
+   18.6,
+   18.8
+  ],
+  "samples_fix_ms": [
+   26.2,
+   23.3,
+   24.2,
+   22.7,
+   20.0,
+   19.5,
+   20.7,
+   23.3,
+   22.8,
+   19.4,
+   21.4,
+   20.5,
+   21.0,
+   20.4,
+   20.7,
+   19.7,
+   22.9,
+   24.8,
+   19.9,
+   20.9,
+   20.7
+  ],
+  "pass": true
+ },
+ "iconvert_uncompressed_tif_2k": {
+  "base": {
+   "median_ms": 37.5,
+   "min_ms": 33.36
+  },
+  "fixed": {
+   "median_ms": 41.75,
+   "min_ms": 36.42
+  },
+  "ratio_median": 1.113,
+  "ratio_min": 1.092,
+  "samples_base_ms": [
+   33.9,
+   33.4,
+   42.2,
+   33.4,
+   33.7,
+   36.5,
+   35.9,
+   36.6,
+   35.8,
+   37.5,
+   40.1,
+   38.1,
+   42.7,
+   45.1,
+   46.2,
+   51.5,
+   52.9,
+   36.6,
+   34.8,
+   42.9,
+   38.4
+  ],
+  "samples_fix_ms": [
+   62.4,
+   36.5,
+   40.8,
+   36.8,
+   39.3,
+   38.4,
+   36.4,
+   43.9,
+   40.5,
+   42.3,
+   41.8,
+   44.5,
+   43.2,
+   45.8,
+   46.5,
+   40.8,
+   40.7,
+   40.1,
+   42.2,
+   54.9,
+   45.2
+  ],
+  "pass": true
+ }
+}
+
+ACCEPTANCE PASS

@@ -1,0 +1,17 @@
+{
+  "root": "/home/dev/feedback/uid74579",
+  "B": "/home/dev/feedback/uid74579",
+  "sha": "a34368b643941e8c160ea5bbbc8ff7935ebf1cca",
+  "wslDistro": "Ubuntu-26.04",
+  "source": {
+    "owner": "AcademySoftwareFoundation",
+    "repo": "OpenImageIO",
+    "sha": "a34368b643941e8c160ea5bbbc8ff7935ebf1cca"
+  },
+  "fork": {
+    "owner": "RobertaWilde",
+    "repo": "OpenImageIO",
+    "cloneUrl": "https://github.com/RobertaWilde/OpenImageIO.git"
+  },
+  "at": "2026-12-09T07:20:43.776Z"
+}
